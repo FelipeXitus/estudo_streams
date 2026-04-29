@@ -1,0 +1,15 @@
+# curl do upload
+
+curl -X POST http://localhost:3001/upload/prepared-video.mp4 \
+  --data-binary "@C:/Users/User/Desktop/Estudos/Programação/Curso Alura/javascript/Codigos/streams/backend/prepared-video.mp4"
+
+curl -X POST http://localhost:3001/upload/novo-video.mp4 \
+  --data-binary "@C:/Users/User/Desktop/Cortes/Final/Curto_Modelo de El Salvador/Curto_Modelo de El Salvador.mp4"
+
+# list videos
+
+curl -X GET http://localhost:3001/videos
+
+stream
+Acesse no navegador: http://localhost:3001/video/prepared-video.mp4
+
