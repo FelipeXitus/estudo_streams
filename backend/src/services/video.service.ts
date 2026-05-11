@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
-import { ensureDirectoryExists, uploadDirectory } from "../../utils/helper"
-import { createWriteStream } from "fs";
+import { ensureDirectoryExists, fileExists, uploadDirectory } from "../../utils/helper"
+import { createReadStream, createWriteStream } from "fs";
 import { readdir } from "fs/promises";
 import { pipeline } from "stream";
 import path from "path";
@@ -44,7 +44,8 @@ videoRouter.get("/videos", async (req: Request, res: Response) => {
         url: `http://localhost:3001/video/${file}`,
         titulo: file,
         descricao: `Vídeo ${file}`,
-        thumbnail: `http://localhost:3001/uploads/thumbnail.png`
+        thumbnail: `http://localhost:3001/uploads/thumbnail.png`,
+        transcription: `http://localhost:3001/uploads/transcription/${file.replace('.mp4', '')}.txt`
     }));
     
     console.log(videos);
@@ -94,5 +95,18 @@ videoRouter.get("/video/:fileName", (req: Request, res: Response) => {
         ffmpegProcess.kill('SIGKILL');
     });
 });
+
+videoRouter.get("/transcription/:fileName", async (req: Request, res: Response) => {
+    const fileName = req.params.fileName;
+    const transcriptionFilePath = path.join(uploadDirectory, `${fileName}.txt`);
+
+    await fileExists(transcriptionFilePath);
+
+    res.setHeader('Content-Type', 'text/plain');
+    const readStream = createReadStream(transcriptionFilePath, 'utf8');
+
+    readStream.pipe(res);
+});
+
 
 export { videoRouter };
